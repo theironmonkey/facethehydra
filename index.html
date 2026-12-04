@@ -149,26 +149,58 @@ summary { font-size:1.1rem; font-weight:700; }
 /* Selected Hero count, visible only when collapsed. */
 .collapsed-hero-count{float:right;color:var(--muted);font-size:.9rem;font-weight:400;margin-left:.5rem}
 details[open] > summary > .collapsed-hero-count{display:none}
+
+/* Shared Game setup geometry across all three challenge trackers. */
+#setup { padding:17px; }
+#setup > h2 { margin:0; }
+#setup > form, #setup > .setup-options { margin:10px 0 0; }
+#setup > form { display:grid; gap:16px; }
+#setup .setup-options { display:grid; grid-template-columns: 220px 140px minmax(0,1fr); gap:16px; align-items:center; }
+#setup .setup-options > label { display:grid; gap:4px; margin:0; min-width:0; align-content:center; }
+#setup .setup-options > p { margin:0; color:var(--muted); }
+#setup .setup-life { padding-inline:16px; align-self:stretch; }
+#setup .setup-options input, #setup .setup-options select, #setup .setup-options button, #setup .primary { font:inherit; min-height:41px; padding:7px 11px; border-radius:7px; }
+#setup .setup-options select { width:100%; }
+#setup .setup-life input { width:100%; }
+#setup #drawCount { width:5rem; }
+#setup .setup-options .row { gap:8px; flex-wrap:nowrap; }
+#setup .hero-picker { margin:0; padding:0; }
+#setup > .hero-picker { margin-top:16px; }
+#setup .hero-picker p { margin:7px 0 0; color:var(--muted); }
+#setup #heroChoices, #setup #hero-choices { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr)); gap:10px; margin-top:10px; }
+#setup .hero-choice { display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:7px; min-width:0; min-height:0; text-align:left; font-size:.9rem; font-weight:650; line-height:1.5; overflow-wrap:anywhere; border-radius:7px; }
+#setup .hero-choice > img, #setup .hero-choice > .card-art { display:block; width:100%; aspect-ratio:488/680; object-fit:contain; margin:0; border-radius:5px; }
+#setup .hero-choice > .card-art img { border-radius:5px; }
+#setup .hero-choice > :last-child { display:block !important; min-height:1.5em; font-size:.82rem; color:var(--gold,var(--ember)); }
+#setup .hero-choice > :last-child[hidden] { visibility:hidden; }
+#setup .primary { justify-self:start; font-weight:700; }
+#setup > .setup-actions { margin:16px 0 0; }
+@media(max-width:650px) { #setup .setup-options { grid-template-columns:minmax(0,1fr) 140px; gap:10px; } #setup .setup-options > p { grid-column:1/-1; } #setup .setup-life { border-right:0; padding-right:0; } }
+@media(max-width:390px) { #setup .setup-options { grid-template-columns:1fr; } #setup .setup-life { border:0; padding:0; } }
+
 </style>
 </head>
 <body><header><div class="header-wrap"><h1>Face the Hydra</h1><p>Tabletop companion for the physical challenge deck</p></div></header><main><div class="grid">
-<section id="setup"><h2>Game setup</h2><div class="row"><label>Starting Heads<span class="row"><button id="headsDec">−</button><input id="drawCount" type="number" min="0" max="11" value="2"><button id="headsInc">+</button></span></label><label class="setup-life">Starting life<input id="start-life" type="number" min="1" max="999" step="1" value="20" required></label><p>60-card Hydra deck · shuffled at the start of each game</p></div><fieldset class="hero-picker" aria-describedby="heroCount"><legend>Choose Heroes</legend><p id="heroCount" role="status">0 of 2 selected · optional</p><div id="heroChoices"></div></fieldset><div class="row" style="margin-top:1rem"><button id="startBtn" class="primary">Start game</button></div></section>
+<section id="setup"><h2>Game setup</h2><div class="setup-options"><label>Starting Heads<span class="row"><button id="headsDec">−</button><input id="drawCount" type="number" min="0" max="11" value="2"><button id="headsInc">+</button></span></label><label class="setup-life">Starting life<input id="start-life" type="number" min="1" max="999" step="1" value="20" required></label><p>60-card Hydra deck · shuffled at the start of each game</p></div><fieldset class="hero-picker" aria-describedby="heroCount"><legend>Choose Heroes</legend><p id="heroCount" role="status">0 of 2 selected · optional</p><div id="heroChoices"></div></fieldset><div class="setup-actions"><button id="startBtn" class="primary">Start game</button></div></section>
 <details class="heroes-panel" open><summary>Heroes <span class="collapsed-hero-count" id="collapsed-hero-count">0 Heroes selected</span></summary><div id="lockedHeroes" class="cards"></div><p class="muted" id="no-heroes">No heroes selected.</p></details>
 <section class="turn-panel"><h2>Turn</h2><p id="phase">Ready to start</p><p id="revealMsg" role="status"></p><div class="row"><button id="hydraTurnBtn" class="primary">Hydra's Turn</button><button id="revealBtn" disabled>Reveal Top Card (Savage Vigor / Neck Tangle)</button><button id="resetBtn">New game</button></div><div class="turn-resources"><div><h3>Player life</h3><div class="row"><button id="lifeDec">−1</button><input id="lifeInput" type="number" min="0" value="20" aria-label="Player life"><button id="lifeInc">+1</button><span id="lifeLabel" hidden>20</span></div></div><div><h3>Hydra library</h3><strong class="stat" id="library">60</strong><p>Cards remaining in the shuffled Hydra deck.</p></div></div></section>
 <section><h2>Hydra battlefield</h2><div id="headsGrid" class="cards"></div></section>
 <details open><summary>Hydra graveyard · <span id="gyCount">0</span></summary><div id="graveyardGrid" class="cards"></div><p id="gyShown" hidden></p><button id="gyToggle" hidden>Expand</button></details>
 <details open><summary>Battle log</summary><ol id="log"></ol></details>
 <details open><summary>Card gallery and deck counts</summary><div id="deckGallery" class="cards"></div></details>
-<details><summary>Challenge quick reference</summary><ol class="list">
-        <li><strong>Set up.</strong> Use your own Magic deck and start at 20 life per player. Choose up to two optional Hero cards, set the number of Starting Heads, then click <strong>Start Game</strong>. The tracker puts that many regular Hydra Heads on the battlefield and shuffles the remaining Hydra cards.</li>
-        <li><strong>Take your turn.</strong> You go first and skip your first draw. Your creatures can attack Heads directly, and multiple creatures can attack the same Head. If the Hydra would take damage or lose life, deal that much damage to a Head you choose instead.</li>
-        <li><strong>Remove a Head.</strong> Use <strong>Kill</strong> when a Head dies or would leave the battlefield. The tracker sends it to the graveyard and reveals up to two cards. New Heads enter the battlefield and revealed sorceries go directly to the graveyard without resolving. Apply the removed Head’s Hero’s Reward to each player.</li>
-        <li><strong>Take the Hydra’s turn.</strong> Untap its Heads unless an effect keeps them tapped, then click <strong>Hydra’s Turn</strong> to reveal its next card. A Head enters the battlefield. Grown from the Stump resolves automatically when cast. Resolve other sorceries manually using the tracker prompts. If Neck Tangle is cast with fewer than five Heads, click <strong>Reveal Top Card (Savage Vigor / Neck Tangle)</strong>. Afterward, each player takes 1 damage per untapped regular Head and 2 per untapped elite Head. Adjust <strong>Player Life</strong> manually.</li>
-        <li><strong>Resolve end-step abilities.</strong> Each Savage Vigor Head that triggers reveals and casts another card using <strong>Reveal Top Card (Savage Vigor / Neck Tangle)</strong>. Each Snapping Fang Head that triggers deals 1 damage to every player, and each Shrieking Titan Head that triggers makes every player discard a card. Resolve these abilities manually.</li>
-        <li><strong>Win the challenge.</strong> If there are no Heads on the battlefield at the end of any turn, the players win.</li>
-      </ol>
-      <p class="muted">Make the Hydra’s choices yourself. Ignore effects that would make it draw or discard, along with actions it cannot perform. The Damage counter is a manual aid and does not clear automatically at the end of a turn.</p>
-      <p><a href="https://mtgpl.readthedocs.io/en/latest/THS_hydra.html" target="_blank" rel="noopener noreferrer">Full challenge rules and card effects</a></p></details></div></main>
+<details><summary>Challenge quick reference</summary>
+<ol class="list">
+  <li><strong>Set up.</strong> Start at 20 life per player with up to two optional Hero cards. Choose the starting number of regular Hydra Heads, place them on the battlefield and shuffle the remaining deck.</li>
+  <li><strong>Take your turn.</strong> You act first, skipping your initial draw. Alternate turns with the Hydra. Your creatures may attack Heads directly, including multiple attackers against one Head. Redirect damage or life loss that would affect the Hydra to a Head you choose.</li>
+  <li><strong>Remove a Head.</strong> Whenever a Head leaves, reveal up to two library cards. Place revealed Heads on the battlefield and send revealed sorceries to the graveyard without casting them. Apply the departing Head’s Hero’s Reward. Heads that would change zones go to the Hydra’s graveyard instead.</li>
+  <li><strong>Take the Hydra’s turn.</strong> Untap Heads unless an effect prevents it. Reveal and cast the top library card; resolve Heads onto the battlefield and sorceries into the graveyard after their effects. Each untapped regular Head deals 1 damage to each player and each untapped elite Head deals 2, simultaneously.</li>
+  <li><strong>Resolve end-step abilities.</strong> Savage Vigor Head reveals and casts another card; Snapping Fang Head deals 1 damage to each player; Shrieking Titan Head makes each player discard a card. Resolve each applicable trigger.</li>
+  <li><strong>Apply special rules.</strong> Make the Hydra’s decisions. Ignore instructions for it to draw, discard or perform impossible actions. Its spells may be countered, Heads cannot change controllers, and it continues playing with an empty library.</li>
+  <li><strong>Win the challenge.</strong> Players win if no Heads remain on the battlefield at the end of any turn.</li>
+</ol>
+<p class="muted">Tracker controls: use Kill to remove Heads, Hydra’s Turn to reveal the normal turn card, and Reveal Top Card (Savage Vigor / Neck Tangle) for those additional casts. Grown from the Stump is automated; resolve other effects and life changes as needed. The Damage counter is a manual aid and does not clear automatically at the end of a turn.</p>
+<p><a href="https://mtg.wiki/page/Face_the_Hydra" target="_blank" rel="noopener noreferrer">Full challenge rules on MTG Wiki</a></p>
+<p><a href="https://scryfall.com/sets/tfth" target="_blank" rel="noopener noreferrer">Browse the full set on Scryfall</a></p></details></div></main>
 <script>
     // ==== Data from JSX ====
     const heroCardNames = [
